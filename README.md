@@ -26,9 +26,18 @@ When the build fails, the page stays at its last good version; see the reason wi
 | File | Holds |
 |---|---|
 | `structure.json` | The wording: each stage's name, kind, description and files; the sections outside the run. |
-| `template.html` | The page layout and styles. |
+| `template.html` | The page layout, diagram styles and interactions. |
+| `docs/portfolio.css`, `docs/favicon.svg`, `docs/assets/` | Shared styles, mark, typeface and book drawing copied from the portfolio. |
 | `build.py` | Reads the code and the two files above, writes `docs/index.html`. |
 | `docs/index.html` | Generated. Never edit it by hand. |
+
+To sync the design after a portfolio update, run these commands from this repository and rebuild. The daily build updates only the generated HTML.
+
+```sh
+cp ../dmdz-dev/site-src/style.css docs/portfolio.css
+cp ../dmdz-dev/site-src/favicon.svg docs/
+cp ../dmdz-dev/site-src/assets/dm-sans* ../dmdz-dev/site-src/assets/books.webp docs/assets/
+```
 
 Read from the code on every build:
 

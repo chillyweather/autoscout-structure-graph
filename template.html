@@ -3,81 +3,35 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23285d87'/%3E%3Cpath d='M31 15 V47 M31 35 C31 28.5 26.5 25 21.5 25 C16.5 25 13 29 13 36 C13 43 16.5 47 21.5 47 C26.5 47 31 43.5 31 37' fill='none' stroke='%23ffffff' stroke-width='5.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cline x1='40' y1='47' x2='50' y2='17' stroke='%23a8d8f0' stroke-width='5.2' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
 <title>AutoScout structure | Dmitri Dmitriev</title>
 <meta name="description" content="How AutoScout is built: which parts are plain code, which call a model, and which are left to the agent.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preload" href="assets/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="portfolio.css">
 <style>
-  /* The frame (tokens, header, page head, footer) follows dmdz.dev:
-     dmdz-dev/site-src/style.css. Keep the two in step when that file changes.
-     --code, --model and --agent are this page's own: the three kinds of work. */
+  /* The shared site stylesheet handles type, color, navigation and the page header. */
   :root {
-    color-scheme: light;
-    --bg: #f6f7f9; --surface: #ffffff; --surface-2: #eef1f5;
-    --ink: #161d29; --text: #374151; --muted: #647084; --rule: #dde2ea;
-    --accent: #285d87; --accent-hover: #1e4a6d; --accent-ink: #ffffff;
-    --code: #2f6b99; --model: #d9622b; --agent: #6b58c9;
-    --display: "Fraunces", Georgia, serif;
-    --sans: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
-    --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-    --r-sm: 6px; --r: 10px;
+    --code: #426361;
+    --model: #ed591f;
+    --agent: #755fa0;
+    --r: var(--r-md);
   }
   @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
-      color-scheme: dark;
-      --bg: #12161f; --surface: #191f2b; --surface-2: #202837;
-      --ink: #f1f4f8; --text: #c7d0dc; --muted: #8d9ab0; --rule: #293242;
-      --accent: #8fc3e0; --accent-hover: #a8d2ea; --accent-ink: #12161f;
-      --code: #5b9fc9; --model: #e0703a; --agent: #9a8ff0;
-    }
+    :root { --code: #8ebbb4; --model: #ff8650; --agent: #b6a3e6; }
   }
-  :root[data-theme="dark"] {
-    color-scheme: dark;
-    --bg: #12161f; --surface: #191f2b; --surface-2: #202837;
-    --ink: #f1f4f8; --text: #c7d0dc; --muted: #8d9ab0; --rule: #293242;
-    --accent: #8fc3e0; --accent-hover: #a8d2ea; --accent-ink: #12161f;
-    --code: #5b9fc9; --model: #e0703a; --agent: #9a8ff0;
-  }
-  *, *::before, *::after { box-sizing: border-box; }
-  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
-  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-  body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 16px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
-  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 28px; }
-  a { color: var(--accent); text-underline-offset: 3px; text-decoration-thickness: 1px; }
-  a:hover { color: var(--accent-hover); }
-  a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
-
-  /* site header, as on dmdz.dev */
-  header.site { border-bottom: 1px solid var(--rule); background: var(--bg); line-height: 1.65; }
-  .mast { display: flex; justify-content: space-between; align-items: center; gap: 1rem 2rem; flex-wrap: wrap; padding-top: 1.15rem; padding-bottom: 1.15rem; }
-  .wordmark { font-family: var(--display); font-size: 1.25rem; font-weight: 600; color: var(--ink); text-decoration: none; letter-spacing: -.015em; }
-  .wordmark:hover { color: var(--accent); }
-  .site-nav { display: flex; gap: .4rem 1.5rem; flex-wrap: wrap; align-items: center; font-size: .94rem; }
-  .site-nav a { color: var(--text); text-decoration: none; font-weight: 500; }
-  .site-nav a:hover, .site-nav a[aria-current="page"] { color: var(--accent); }
-  .site-nav a[aria-current="page"]:not(.nav-cta) { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1.5px; }
-  .site-nav a.nav-cta { background: var(--ink); color: var(--bg); padding: .45rem .95rem; border-radius: var(--r-sm); }
-  .site-nav a.nav-cta:hover { background: var(--accent); color: var(--accent-ink); }
 
   /* this page's sections, pinned under the header */
-  .sections { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--rule); }
+  .sections { display: block; position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--rule); }
   .sections .wrap { display: flex; align-items: baseline; gap: 1.35rem; overflow-x: auto; white-space: nowrap; padding-top: .7rem; padding-bottom: .7rem; font-size: .88rem; }
-  .sections b { font-family: var(--mono); font-size: .76rem; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+  .sections b { font-size: .94rem; font-weight: 700; color: var(--accent); }
   .sections a { color: var(--text); text-decoration: none; }
   .sections a:hover { color: var(--accent); }
 
-  main.wrap { padding-top: 2.75rem; padding-bottom: 1.5rem; }
-  h1, h2, h3 { color: var(--ink); text-wrap: balance; margin: 0; }
-  h1 { font-family: var(--display); font-weight: 500; font-size: clamp(2rem, 4vw, 3rem); line-height: 1.08; letter-spacing: -.025em; }
-  h2 { font-family: var(--display); font-weight: 500; font-size: clamp(1.55rem, 2.6vw, 2.05rem); line-height: 1.18; letter-spacing: -.015em; margin: 3.5rem 0 .4rem; scroll-margin-top: 64px; }
-  .page-head { padding-bottom: 2rem; border-bottom: 1px solid var(--rule); margin-bottom: 2.5rem; }
-  .crumb { display: inline-block; font-family: var(--mono); font-size: .82rem; color: var(--muted); text-decoration: none; margin-bottom: 1rem; }
-  .crumb:hover { color: var(--accent); }
-  .eyebrow { font-family: var(--mono); font-size: .78rem; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); margin: 0 0 .9rem; }
-  .lede { font-size: clamp(1.1rem, 1.5vw, 1.28rem); line-height: 1.55; color: var(--text); max-width: 38em; margin: 1rem 0 0; }
-  .stamp { margin-top: 1.1rem; font-family: var(--mono); font-size: .8rem; color: var(--muted); }
+  h2 { margin: 3rem 0 .75rem; scroll-margin-top: 72px; text-wrap: balance; }
+  .page-head h1 { font-size: clamp(2.3rem, 4.7vw, 4rem); }
+  .stamp { margin-top: 1rem; font-size: .9rem; color: var(--muted); }
+  .page-head .case-art { width: 27%; margin-inline: auto; }
+  main { overflow-wrap: anywhere; }
   p.sub { margin: 0 0 1.25rem; color: var(--text); max-width: 66ch; }
   code, .file { font-family: var(--mono); font-size: .86em; }
   code { background: var(--surface-2); padding: .1em .35em; border-radius: 4px; }
@@ -89,23 +43,27 @@
   .k-code .dot, .dot.k-code { background: var(--code); }
   .k-model .dot, .dot.k-model { background: var(--model); }
   .k-agent .dot, .dot.k-agent { background: var(--agent); border-radius: 50%; }
-  .tag { font-family: var(--mono); font-size: 10.5px; letter-spacing: .05em; color: var(--muted); }
+  .tag { font-size: .8rem; font-weight: 550; color: var(--text); }
 
-  /* the portfolio's fact cards */
-  .tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1rem; }
-  .tile { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--r); padding: 1.25rem 1.35rem; }
-  .tile b { display: block; font-family: var(--display); font-weight: 500; font-size: 1.75rem; line-height: 1.1; color: var(--ink); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
-  .tile span { display: block; margin-top: .45rem; font-size: .88rem; line-height: 1.45; color: var(--muted); }
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 1rem;
+    padding-bottom: 2rem;
+    border-bottom: 1px solid var(--rule);
+  }
+  .tile b { display: block; font-weight: 650; font-size: clamp(1.5rem, 3vw, 2.1rem); line-height: 1.1; color: var(--ink); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .tile span { display: block; margin-top: .45rem; font-size: .95rem; line-height: 1.45; color: var(--muted); }
 
   .legend { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
-  .legend > div { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--r); padding: 1.1rem 1.25rem; }
-  .legend .head { display: flex; align-items: center; gap: 8px; font-weight: 600; color: var(--ink); }
+  .legend > div { padding-right: 1.1rem; }
+  .legend .head { font-size: 1.15rem; display: flex; align-items: center; gap: 8px; font-weight: 600; color: var(--ink); }
   .legend p { margin: 6px 0 0; font-size: .92rem; color: var(--text); }
 
   .chain { display: grid; grid-template-columns: 1fr 22px 1fr 22px 1fr 22px 1fr; align-items: stretch; }
   .chain .box { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--r); padding: .9rem 1rem; }
   .chain .box b { display: flex; align-items: center; gap: 7px; color: var(--ink); font-weight: 600; }
-  .chain .box span { display: block; font-size: .86rem; color: var(--text); margin-top: 4px; }
+  .chain .box > span { display: block; font-size: .86rem; color: var(--text); margin-top: 4px; }
   .chain .box code { background: none; padding: 0; }
   .arr { display: flex; align-items: center; justify-content: center; color: var(--muted); }
   .aside { margin-top: .85rem; font-size: .92rem; color: var(--text); max-width: 70ch; }
@@ -124,20 +82,28 @@
   .blocks i.on { outline: 2px solid var(--ink); outline-offset: 1px; }
   .readout { min-height: 22px; font-size: .9rem; color: var(--text); }
   .viewbar { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin: 16px 0 8px; }
-  .views { display: inline-flex; padding: 3px; background: var(--surface-2); border: 1px solid var(--rule); border-radius: 9px; }
-  .views button { font: inherit; font-size: .88rem; padding: 5px 14px; border: 0; border-radius: var(--r-sm); background: none; color: var(--text); cursor: pointer; }
-  .views button[aria-selected="true"] { background: var(--surface); color: var(--ink); font-weight: 600; box-shadow: 0 0 0 1px var(--rule); }
-  .trackwrap { display: grid; grid-template-columns: minmax(0, 560px) 1fr; gap: 28px; align-items: start; }
-  .trackscroll { overflow-x: auto; }
-  #track svg { display: block; width: 560px; height: auto; }
-  #track text { font-family: var(--sans); fill: var(--ink); }
-  #track .muted { fill: var(--muted); }
-  #track .lane { stroke: var(--rule); stroke-dasharray: 2 4; }
-  #track .bracket { stroke: var(--rule); stroke-width: 2; stroke-linecap: round; }
-  #track .line { fill: none; stroke: var(--muted); stroke-width: 2; stroke-linejoin: round; opacity: .6; }
-  #track .node { stroke: var(--bg); stroke-width: 2; pointer-events: none; }
-  #track .hit { fill: transparent; cursor: pointer; }
-  #track .hit.on { fill: var(--surface-2); }
+  .views { display: inline-flex; padding: 3px; background: var(--surface-2); border: 1px solid var(--rule); border-radius: 100px; }
+  .views button { font: inherit; font-size: .88rem; padding: 5px 14px; border: 0; border-radius: 100px; background: none; color: var(--text); cursor: pointer; }
+  .views button[aria-pressed="true"] { background: var(--ink); color: var(--bg); font-weight: 600; }
+  .trackwrap { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+  #track { --lanes: 112px; }
+  .lane-labels, #track .hit { display: grid; grid-template-columns: var(--lanes) auto 1fr; align-items: center; }
+  .lane-labels { grid-template-columns: repeat(2, calc(var(--lanes) / 2)); text-align: center; font-size: .78rem; font-weight: 600; }
+  #track .hit {
+    width: 100%; text-align: left; padding: 0; cursor: pointer;
+    background: transparent; border: 0; border-radius: var(--r-sm);
+    color: var(--ink); font: 500 .94rem/1.35 var(--sans);
+    scroll-margin-block: 6rem 1rem;
+  }
+  #track .hit.on { background: var(--surface-2); box-shadow: inset 3px 0 var(--accent); }
+  #track .hit b { color: var(--muted); font: .8rem var(--mono); margin-right: .65rem; }
+  #track .hit span:last-child { padding-block: .48rem; }
+  #track .lane { position: relative; height: 100%; }
+  #track svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #track path { fill: none; stroke: var(--muted); stroke-width: 2; vector-effect: non-scaling-stroke; }
+  #track .dot { position: absolute; top: 50%; left: 25%; transform: translate(-50%, -50%); border-radius: 50%; width: 13px; height: 13px; box-shadow: 0 0 0 2px var(--bg); }
+  #track .k-model .dot { left: 75%; }
+  #track .phase { margin: .8rem 0 .3rem; font-size: .95rem; color: var(--muted); }
   #trackinfo { position: sticky; top: 64px; background: var(--surface); border: 1px solid var(--rule); border-radius: var(--r); padding: 1.25rem 1.35rem; font-size: .9rem; }
   #trackinfo .kind { display: flex; align-items: center; gap: 7px; margin-bottom: 8px; }
   #trackinfo h3 { margin: 0 0 6px; font-size: 1.05rem; font-weight: 600; }
@@ -145,17 +111,17 @@
   #trackinfo .file span { display: block; }
   .readout b { color: var(--ink); }
 
-  .phase { font-family: var(--mono); font-size: .75rem; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 1.75rem 0 .5rem; scroll-margin-top: 64px; }
-  .row { display: grid; grid-template-columns: 26px 70px 1fr 290px; gap: 12px; padding: 10px 10px; align-items: baseline; border-top: 1px solid var(--rule); font-size: .94rem; }
-  .row.nonum { grid-template-columns: 70px 1fr 290px; }
-  .row .n { font-family: var(--mono); font-size: 12px; color: var(--muted); text-align: right; }
-  .row .kind { display: flex; align-items: center; gap: 7px; }
-  .row .what b { font-weight: 600; color: var(--ink); }
-  .row .what span { color: var(--text); }
-  .row .file span { display: block; }
-  .row.k-model { background: color-mix(in srgb, var(--model) 10%, transparent); }
-  .row.k-agent { background: color-mix(in srgb, var(--agent) 9%, transparent); }
-  .row.on { box-shadow: inset 3px 0 0 var(--ink); }
+  .phase { font-size: 1.15rem; font-weight: 650; color: var(--ink); margin: 1.75rem 0 .5rem; scroll-margin-top: 64px; }
+  .stage-row { display: grid; grid-template-columns: 26px 70px 1fr 290px; gap: 12px; padding: 10px 10px; align-items: baseline; border-top: 1px solid var(--rule); font-size: .94rem; }
+  .stage-row.nonum { grid-template-columns: 70px 1fr 290px; }
+  .stage-row .n { font-family: var(--mono); font-size: 12px; color: var(--muted); text-align: right; }
+  .stage-row .kind { display: flex; align-items: center; gap: 7px; }
+  .stage-row .what b { font-weight: 600; color: var(--ink); }
+  .stage-row .what span { color: var(--text); }
+  .stage-row .file span { display: block; }
+  .stage-row.k-model { background: color-mix(in srgb, var(--model) 10%, transparent); }
+  .stage-row.k-agent { background: color-mix(in srgb, var(--agent) 9%, transparent); }
+  .stage-row.on { box-shadow: inset 3px 0 0 var(--ink); }
 
   .note { border-left: 3px solid var(--model); padding: 2px 0 2px 14px; margin: 22px 0 0; max-width: 72ch; color: var(--text); font-size: .94rem; }
   .note.agent { border-left-color: var(--agent); }
@@ -175,12 +141,12 @@
   .formula code { color: var(--ink); }
 
   .gen-note { margin: 3.5rem 0 0; font-size: .86rem; color: var(--muted); max-width: 72ch; }
-  footer.site { line-height: 1.65; margin-top: 2rem; padding: 1.75rem 0 2.75rem; border-top: 1px solid var(--rule); font-size: .9rem; color: var(--muted); display: flex; gap: .5rem 1.5rem; flex-wrap: wrap; }
-  footer.site a { color: var(--muted); text-decoration: none; }
-  footer.site a:hover { color: var(--accent); text-decoration: underline; }
-  footer.site span { margin-right: auto; }
-
-  @media (max-width: 900px) {
+  @media (max-width: 1000px) {
+    .flow { grid-template-columns: repeat(3, 1fr); gap: .75rem 0; }
+    .trackwrap { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    #trackinfo { order: -1; top: 52px; z-index: 2; box-shadow: 0 -20px 0 0 var(--bg); height: min(32vh, 14rem); overflow: auto; }
+    #track .hit { scroll-margin-top: calc(min(32vh, 14rem) + 84px); }
+    .readout { display: none; }
     .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
   @media (max-width: 760px) {
@@ -189,36 +155,50 @@
     .chain { grid-template-columns: 1fr; gap: 2px; }
     .chain .arr { transform: rotate(90deg); height: 18px; }
     .flow { grid-template-columns: repeat(2, 1fr); gap: 8px; }
-    .trackwrap { grid-template-columns: 1fr; gap: 12px; }
-    #trackinfo { order: -1; top: 48px; z-index: 2; }
     .ph { margin-right: 0; }
     .ph::after { display: none; }
-    .row { grid-template-columns: 22px 1fr; gap: 4px 10px; }
-    .row.nonum { grid-template-columns: 1fr; }
-    .row .kind, .row .what, .row .file { grid-column: 2; }
-    .row.nonum .kind, .row.nonum .what, .row.nonum .file { grid-column: 1; }
+    .stage-row { grid-template-columns: 22px 1fr; gap: 4px 10px; }
+    .stage-row.nonum { grid-template-columns: 1fr; }
+    .stage-row .kind, .stage-row .what, .stage-row .file { grid-column: 2; }
+    .stage-row.nonum .kind, .stage-row.nonum .what, .stage-row.nonum .file { grid-column: 1; }
     .formula { grid-template-columns: 1fr; gap: 2px; }
     .formula code { margin-bottom: 8px; }
   }
+  @media (max-width: 760px) {
+    .sections .wrap {
+      display: grid; grid-template-columns: repeat(3, auto);
+      justify-content: space-between; gap: .3rem .45rem; padding-block: .5rem;
+      font-size: clamp(.75rem, 3.4vw, .9rem);
+    }
+    .sections b { display: none; }
+    #track { --lanes: 88px; }
+    #trackinfo { padding: .85rem; top: 72px; }
+    .phase, h2 { scroll-margin-top: 84px; }
+  }
   @media (max-width: 540px) {
-    .wrap { padding: 0 20px; }
+    .tile:last-child { grid-column: 1 / -1; }
+    .ph small { font-size: .76rem; }
+    .ph { padding-inline: .6rem; }
   }
 </style>
 </head>
 <body>
+<a class="skip" href="#content">Skip to content</a>
 <header class="site"><div class="wrap mast">
-<a class="wordmark" href="https://dmdz.dev/">Dmitri Dmitriev</a>
-<nav class="site-nav" aria-label="Main"><a href="https://dmdz.dev/work/" aria-current="page">Work</a><a href="https://dmdz.dev/how-i-build/">How I build</a><a href="https://blog.dmdz.dev/">Writing</a><a class="nav-cta" href="https://dmdz.dev/hire/">Hire me</a></nav>
+<a class="wordmark" href="https://dmdz.dev/"><img src="favicon.svg" alt="" width="40" height="34">Dmitri Dmitriev</a>
+<nav aria-label="Main"><a href="https://dmdz.dev/work/" aria-current="page">Work</a><a href="https://dmdz.dev/how-i-build/">How I build</a><a href="https://blog.dmdz.dev/">Writing<svg class="arrow-icon up-right" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a><a href="https://dmdz.dev/hire/" class="nav-cta">Hire me<svg class="arrow-icon up-right" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></nav>
 </div></header>
 <nav class="sections" aria-label="On this page"><div class="wrap"><b>AutoScout</b><a href="#kinds">Kinds of work</a><a href="#entry">Entry</a><a href="#run">The run</a><a href="#jev">Jev scoring</a><a href="#outside">Outside the run</a><a href="#base">Foundations</a></div></nav>
-<main class="wrap">
+<main id="content" class="wrap page-shell">
 
-<div class="page-head">
+<div class="page-head case-head">
+<div>
 <a class="crumb" href="https://dmdz.dev/work/autoscout/">← AutoScout case study</a>
-<p class="eyebrow">Architecture · generated from the code</p>
 <h1>How AutoScout is built</h1>
 <p class="lede">AutoScout reads book sources every night and gives an editor a short list to review. Most of it is plain code. A model is called at a few fixed points, and an agent works with the editor in chat.</p>
 <div class="stamp" id="stamp"></div>
+</div>
+<img class="case-art line-art" src="assets/books.webp" alt="" width="960" height="640">
 </div>
 <div class="tiles" id="tiles"></div>
 
@@ -247,17 +227,17 @@
 <p class="sub" id="run-sub"></p>
 <div class="flow" id="flow"></div>
 <div class="viewbar">
-  <div class="views" role="tablist" aria-label="How to show the stages">
-    <button role="tab" data-view="list" aria-selected="true">Stage list</button>
-    <button role="tab" data-view="track" aria-selected="false">Track</button>
+  <div class="views" role="group" aria-label="How to show the stages">
+    <button data-view="list" aria-pressed="true">Stage list</button>
+    <button data-view="track" aria-pressed="false">Track</button>
   </div>
   <div class="readout" id="readout"></div>
 </div>
 <div id="view-list"><div id="stages"></div></div>
 <div id="view-track" hidden>
-  <p class="sub">The run drawn as one line, top to bottom. It stays in the code lane and steps out to the model lane only where a model is called.</p>
+  <p class="sub">Follow each phase from top to bottom. The line moves to the model lane for a model call. Select any stage for details.</p>
   <div class="trackwrap">
-    <div class="trackscroll"><div id="track"></div></div>
+    <div id="track"></div>
     <aside id="trackinfo"></aside>
   </div>
 </div>
@@ -283,17 +263,19 @@
 <div id="sec-base"></div>
 
 <p class="gen-note" id="footer"></p>
+</main>
+<div class="wrap">
 <footer class="site">
 <span>Dmitri Dmitriev · Ramat Gan, Israel</span>
 <a href="https://www.linkedin.com/in/dmitridmitriev/">LinkedIn</a>
 <a href="https://github.com/chillyweather">GitHub</a>
 <a href="https://blog.dmdz.dev/">Blog</a>
 </footer>
-</main>
+</div>
 
 <script>
 const DATA = /*DATA*/null;
-const KIND = {code: "CODE", model: "MODEL", agent: "AGENT"};
+const KIND = {code: "Code", model: "Model", agent: "Agent"};
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
 const rich = s => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>");
 const fileText = f => esc(f.replace(/^autoscout\//, "").replace("::", " · "));
@@ -318,7 +300,7 @@ function rowHtml(r, n) {
 }
 
 const cells = [], rows = [], flat = [], hits = [];
-const IDLE = "Hover a block or a row to see the stage.";
+const IDLE = "Hover over a block or row for stage details.";
 function pick(i) {
   cells.forEach((c, j) => c.classList.toggle("on", j === i));
   rows.forEach((r, j) => r.classList.toggle("on", j === i));
@@ -331,6 +313,7 @@ DATA.phases.forEach((phase, p) => {
   const box = document.createElement("a"); box.className = "ph"; box.href = "#phase-" + p;
   box.innerHTML = "<b>" + esc(phase.title) + '</b><div class="blocks"></div><small>' +
     (models ? models + " model · " : "") + codes + " code</small>";
+  box.addEventListener("click", () => setView("list", true));
   $("flow").append(box);
   const head = document.createElement("div"); head.className = "phase"; head.id = "phase-" + p; head.textContent = phase.title;
   $("stages").append(head);
@@ -338,7 +321,7 @@ DATA.phases.forEach((phase, p) => {
     const i = n++; flat.push({...s, phase: phase.title});
     const c = document.createElement("i"); c.className = "k-" + s.kind; c.title = (i + 1) + ". " + s.name;
     box.querySelector(".blocks").append(c); cells.push(c);
-    const r = document.createElement("div"); r.className = "row k-" + s.kind;
+    const r = document.createElement("div"); r.className = "stage-row k-" + s.kind;
     r.dataset.name = s.name; r.dataset.kind = s.kind; r.dataset.phase = phase.title;
     r.innerHTML = rowHtml(s, i + 1);
     $("stages").append(r); rows.push(r);
@@ -349,55 +332,61 @@ $("flow").addEventListener("mouseleave", () => pick(-1)); $("stages").addEventLi
 
 // The track view: the same stages as one line across a code lane and a model lane.
 function showInTrack(i) {
-  hits.forEach((h, j) => h.classList.toggle("on", j === i));
+  hits.forEach((h, j) => {
+    h.classList.toggle("on", j === i);
+    h.setAttribute("aria-pressed", String(j === i));
+  });
   const s = flat[i];
-  $("trackinfo").innerHTML = '<div class="kind k-' + s.kind + '"><span class="dot"></span><span class="tag">' + KIND[s.kind] + " · " + esc(s.phase).toUpperCase() +
+  $("trackinfo").scrollTop = 0;
+  $("trackinfo").innerHTML = '<div class="kind k-' + s.kind + '"><span class="dot"></span><span class="tag">' + KIND[s.kind] + " · " + esc(s.phase) +
     "</span></div><h3>" + (i + 1) + ". " + esc(s.name) + "</h3><p>" + rich(s.what) + '</p><div class="file">' +
     (s.files || []).map(fileHtml).join("") + "</div>";
 }
-(function drawTrack() {
-  const W = 560, ROW = 26, TOP = 36, XC = 172, XM = 252, XL = 284, H = TOP + flat.length * ROW + 6;
-  const y = i => TOP + i * ROW + ROW / 2, x = s => s.kind === "model" ? XM : XC;
-  let v = '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="The run as one line across a code lane and a model lane">';
-  v += '<text x="' + XC + '" y="16" text-anchor="middle" font-size="11" class="muted">CODE</text><text x="' + XM + '" y="16" text-anchor="middle" font-size="11" class="muted">MODEL</text>';
-  v += '<line class="lane" x1="' + XC + '" x2="' + XC + '" y1="24" y2="' + H + '"/><line class="lane" x1="' + XM + '" x2="' + XM + '" y1="24" y2="' + H + '"/>';
-  let first = 0;
-  for (const phase of DATA.phases) {
-    const a = TOP + first * ROW, b = a + phase.stages.length * ROW;
-    v += '<line class="bracket" x1="136" x2="136" y1="' + (a + 5) + '" y2="' + (b - 5) + '"/>';
-    v += '<text x="126" y="' + ((a + b) / 2 + 4) + '" text-anchor="end" font-size="12.5" font-weight="600">' + esc(phase.title) + "</text>";
-    first += phase.stages.length;
+// Each stage owns its piece of the path, so labels can wrap on small screens.
+function lane(i) { return flat[i].kind === "model" ? 75 : 25; }
+function connector(i, offset) {
+  const next = i + offset;
+  if (!flat[next] || flat[next].phase !== flat[i].phase) return "";
+  const edge = offset > 0 ? 100 : 0;
+  return "M" + lane(i) + " 50 L" + (lane(i) + lane(next)) / 2 + " " + edge;
+}
+$("track").innerHTML = '<div class="lane-labels"><span>Code</span><span>Model</span></div>';
+flat.forEach((stage, i) => {
+  if (stage.phase !== flat[i - 1]?.phase) {
+    const phase = document.createElement("h3");
+    phase.className = "phase";
+    phase.textContent = stage.phase;
+    $("track").append(phase);
   }
-  flat.forEach((s, i) => { v += '<rect class="hit" data-i="' + i + '" x="146" y="' + (TOP + i * ROW) + '" width="' + (W - 146) + '" height="' + ROW + '" rx="6"><title>' + esc(s.name) + "</title></rect>"; });
-  v += '<path class="line" d="' + flat.map((s, i) => (i ? "L" : "M") + x(s) + " " + y(i)).join(" ") + '"/>';
-  flat.forEach((s, i) => {
-    v += '<circle class="node" cx="' + x(s) + '" cy="' + y(i) + '" r="7" fill="var(--' + s.kind + ')"/>';
-    v += '<text pointer-events="none" x="' + XL + '" y="' + (y(i) + 4.5) + '" font-size="13.5"' + (s.kind === "model" ? ' font-weight="600"' : "") +
-      '><tspan class="muted" font-size="11.5">' + (i + 1) + "  </tspan>" + esc(s.name) + "</text>";
-  });
-  $("track").innerHTML = v + "</svg>";
-  $("track").querySelectorAll(".hit").forEach(h => {
-    hits.push(h);
-    h.addEventListener("mouseenter", () => pick(+h.dataset.i));
-    h.addEventListener("click", () => pick(+h.dataset.i));
-  });
-})();
+  const hit = document.createElement("button");
+  hit.type = "button";
+  hit.className = "hit k-" + stage.kind;
+  hit.setAttribute("aria-label", (i + 1) + ". " + stage.name + ", " + KIND[stage.kind]);
+  hit.innerHTML = '<span class="lane"><svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">' +
+    '<path d="' + connector(i, -1) + connector(i, 1) + '"/></svg><i class="dot"></i></span>' +
+    '<b>' + (i + 1) + '</b><span>' + esc(stage.name) + '</span>';
+  hit.addEventListener("mouseenter", () => { if (matchMedia("(hover: hover)").matches) pick(i); });
+  hit.addEventListener("focus", () => pick(i));
+  hit.addEventListener("click", () => pick(i));
+  hits.push(hit);
+  $("track").append(hit);
+});
 function setView(view, remember) {
   const track = view === "track";
   $("view-list").hidden = track; $("view-track").hidden = !track;
-  document.querySelectorAll(".views button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.view === view)));
+  document.querySelectorAll(".views button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.view === view)));
   if (remember) { try { localStorage.setItem("run-view", view); } catch (e) {} }
 }
 document.querySelectorAll(".views button").forEach(b => b.addEventListener("click", () => setView(b.dataset.view, true)));
 let saved = "list"; try { saved = localStorage.getItem("run-view") || "list"; } catch (e) {}
-setView(location.hash === "#track" ? "track" : saved, false);
+setView(location.hash === "#track" ? "track" : location.hash.startsWith("#phase-") ? "list" : saved, false);
 showInTrack(flat.findIndex(s => s.kind === "model"));
 pick(-1);
 
 for (const section of DATA.sections) {
   const el = $("sec-" + section.id);
   for (const r of section.rows) {
-    const d = document.createElement("div"); d.className = "row nonum k-" + r.kind; d.innerHTML = rowHtml(r); el.append(d);
+    const d = document.createElement("div"); d.className = "stage-row nonum k-" + r.kind; d.innerHTML = rowHtml(r); el.append(d);
   }
 }
 
