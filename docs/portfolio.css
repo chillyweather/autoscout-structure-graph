@@ -75,6 +75,7 @@ h3 { font-size: 1.35rem; letter-spacing: -.018em; line-height: 1.28; }
   color: var(--ink);
   text-decoration: none;
 }
+.wordmark img { height: auto; }
 .wordmark { gap: .7rem; font-weight: 750; font-size: 1.3rem; letter-spacing: -.022em; }
 nav { gap: 2.2rem; font-size: 1rem; font-weight: 550; }
 nav a { gap: .2em; }
