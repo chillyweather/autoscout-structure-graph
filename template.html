@@ -23,13 +23,13 @@
   /* this page's sections, pinned under the header */
   .sections { display: block; position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--rule); }
   .sections .wrap { display: flex; align-items: baseline; gap: 1.35rem; overflow-x: auto; white-space: nowrap; padding-top: .7rem; padding-bottom: .7rem; font-size: .88rem; }
-  .sections b { font-size: .94rem; font-weight: 700; color: var(--accent); }
+  .sections b { font: 600 .84rem var(--mono); text-transform: uppercase; letter-spacing: .045em; color: var(--accent); }
   .sections a { color: var(--text); text-decoration: none; }
   .sections a:hover { color: var(--accent); }
 
   h2 { margin: 3rem 0 .75rem; scroll-margin-top: 72px; text-wrap: balance; }
   .page-head h1 { font-size: clamp(2.3rem, 4.7vw, 4rem); }
-  .stamp { margin-top: 1rem; font-size: .9rem; color: var(--muted); }
+  .stamp { margin-top: 1rem; font: .82rem/1.5 var(--mono); color: var(--muted); }
   .page-head .case-art { width: 27%; margin-inline: auto; }
   main { overflow-wrap: anywhere; }
   p.sub { margin: 0 0 1.25rem; color: var(--text); max-width: 66ch; }
@@ -82,8 +82,8 @@
   .blocks i.on { outline: 2px solid var(--ink); outline-offset: 1px; }
   .readout { min-height: 22px; font-size: .9rem; color: var(--text); }
   .viewbar { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin: 16px 0 8px; }
-  .views { display: inline-flex; padding: 3px; background: var(--surface-2); border: 1px solid var(--rule); border-radius: 100px; }
-  .views button { font: inherit; font-size: .88rem; padding: 5px 14px; border: 0; border-radius: 100px; background: none; color: var(--text); cursor: pointer; }
+  .views { display: inline-flex; padding: 3px; background: var(--surface-2); border: 1px solid var(--rule); border-radius: var(--r-sm); }
+  .views button { font: inherit; font-size: .88rem; padding: 5px 14px; border: 0; border-radius: var(--r-sm); background: none; color: var(--text); cursor: pointer; }
   .views button[aria-pressed="true"] { background: var(--ink); color: var(--bg); font-weight: 600; }
   .trackwrap { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 28px; align-items: start; }
   #track { --lanes: 112px; }
@@ -198,7 +198,7 @@
 <p class="lede">AutoScout reads book sources every night and gives an editor a short list to review. Most of it is plain code. A model is called at a few fixed points, and an agent works with the editor in chat.</p>
 <div class="stamp" id="stamp"></div>
 </div>
-<img class="case-art line-art" src="assets/books.webp" alt="" width="960" height="640">
+<img class="case-art line-art" src="assets/scout.svg" alt="" width="260" height="165">
 </div>
 <div class="tiles" id="tiles"></div>
 

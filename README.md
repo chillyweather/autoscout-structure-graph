@@ -36,7 +36,7 @@ To sync the design after a portfolio update, run these commands from this reposi
 ```sh
 cp ../dmdz-dev/site-src/style.css docs/portfolio.css
 cp ../dmdz-dev/site-src/favicon.svg docs/
-cp ../dmdz-dev/site-src/assets/dm-sans* ../dmdz-dev/site-src/assets/books.webp docs/assets/
+cp ../dmdz-dev/site-src/assets/dm-sans* ../dmdz-dev/site-src/assets/scout.svg docs/assets/
 ```
 
 Read from the code on every build:
